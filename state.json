@@ -38,54 +38,6 @@
     }
   },
   "pending": {
-    "s0000C8547:20261220120000": {
-      "priority": 4,
-      "expiresAt": 1797735600000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 12:00\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220123000": {
-      "priority": 4,
-      "expiresAt": 1797737400000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 12:30\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220150000": {
-      "priority": 4,
-      "expiresAt": 1797746400000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 15:00\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220153000": {
-      "priority": 4,
-      "expiresAt": 1797748200000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 15:30\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220160000": {
-      "priority": 4,
-      "expiresAt": 1797750000000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 16:00\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220163000": {
-      "priority": 4,
-      "expiresAt": 1797751800000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 16:30\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220170000": {
-      "priority": 4,
-      "expiresAt": 1797753600000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 17:00\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
-    "s0000C8547:20261220173000": {
-      "priority": 4,
-      "expiresAt": 1797755400000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 17:30\nお申込み/提出 サポート（初めての方、サポートが必要な方はコチラを選択してください）\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    },
     "s0000C91AE:20261220180000": {
       "priority": 4,
       "expiresAt": 1797757200000,
