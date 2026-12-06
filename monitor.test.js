@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {DAYS, MENUS, STOP_AT, CalendarError, observe, parseCalendar, priority} from "./calendar.js";
+import {DAYS, MENUS, STOP_AT, CalendarError, observe, parseCalendar} from "./calendar.js";
 import {poll, publish} from "./monitor.js";
 
-function fixture({open = false, end = "20261219235959", menu = MENUS[0]} = {}) {
+function fixture({
+  open = false, end = "20261219235959", menu = MENUS[0],
+  activeTimes = open ? ["20261219113000"] : [],
+} = {}) {
   const hours = DAYS.flatMap((day) => Array.from({length: 24}, (_, h) => day + String(h).padStart(2, "0")));
-  const openHour = "2026121911";
   return {
     expTermList: Object.fromEntries(DAYS.map((day) => [day.replace(/^(....)(..)(..)$/, "$1/$2/$3"),
       {bizOpenCloseKbn: "KeyBIZDAY_02"}])),
@@ -13,25 +15,31 @@ function fixture({open = false, end = "20261219235959", menu = MENUS[0]} = {}) {
     menuInfoDto: {menuId: menu, bookingDtRoundingKbn: "KeyMIN_30",
       bookingAvailableFrom: "20261207000000", bookingAvailableTo: end},
     calendar: {
-      listHourlyAvailabilityMark: hours.map((h) => ({frameTime: h + "0000", availabilityKbnCd: open && h === openHour ? "2" : "3"})),
+      listHourlyAvailabilityMark: hours.map((h) => ({frameTime: h + "0000", availabilityKbnCd: activeTimes.some((time) => time.startsWith(h)) ? "2" : "3"})),
       listModalIsActive: hours.flatMap((h) => ["00", "30"].map((min) => ({
-        modalTime: h + min + "00", isActive: open && h === openHour && min === "30",
+        modalTime: h + min + "00", isActive: activeTimes.includes(h + min + "00"),
       }))),
     },
   };
 }
 
 test("exact starts, full dates and dates outside booking range", () => {
-  const observation = parseCalendar(fixture({open: true}), MENUS[0], "20261206124500");
-  assert.deepEqual(observation.status, {"20261218": "満席", "20261219": "予約可能", "20261220": "予約受付期間外"});
-  assert.deepEqual(observation.slots.map(({time, priority}) => [time, priority]), [["11:30", 2]]);
+  const observation = parseCalendar(fixture({open: true, end: "20261219235959"}), MENUS[0], "20261206124500");
+  assert.deepEqual(observation.status, {"20261217": "満席", "20261218": "満席", "20261219": "予約可能"});
+  assert.deepEqual(observation.slots.map(({time}) => time), ["11:30"]);
 });
 
-test("all target slots receive the requested priority, including the noon boundary", () => {
-  assert.equal(priority("20261220", "11:30"), 1);
-  assert.equal(priority("20261220", "12:00"), 4);
-  assert.equal(priority("20261219", "15:00"), 2);
-  assert.equal(priority("20261218", "11:00"), 3);
+test("excludes starts before 17:00, from noon onward, and outside the three days", () => {
+  const activeTimes = ["20261217163000", "20261217170000", "20261218113000",
+    "20261218120000", "20261219180000", "20261220110000"];
+  const dto = fixture({activeTimes});
+  dto.calendar.listModalIsActive.push({modalTime: "20261220110000", isActive: true});
+  const observation = parseCalendar(dto, MENUS[0], "20261206124500");
+  assert.deepEqual(observation.slots.map(({id}) => id.split(":")[1]),
+    ["20261217170000", "20261218113000", "20261219180000"]);
+
+  const outside = parseCalendar(fixture({end: "20261217160000"}), MENUS[0], "20261206124500");
+  assert.equal(outside.status["20261217"], "予約受付期間外");
 });
 
 test("menu removal, missing data and contradictions are never treated as full", () => {
@@ -102,6 +110,19 @@ test("failed delivery remains pending and is sent on the next confirmed observat
   assert.equal(Object.keys((await store.load()).pending).length, 1);
   await run(5, {open: true});
   assert.equal(sent.length, 1);
+  assert.deepEqual((await store.load()).pending, {});
+});
+
+test("pending notices outside the changed windows are removed", async () => {
+  const {run, sent, store} = session();
+  await run(0);
+  const state = await store.load();
+  state.pending[MENUS[0] + ":20261220110000"] = {
+    priority: 1, message: "previous dates", expiresAt: Date.parse("2026-12-20T11:00:00+09:00"),
+  };
+  await store.save(state);
+  await run(5);
+  assert.deepEqual(sent, []);
   assert.deepEqual((await store.load()).pending, {});
 });
 

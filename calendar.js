@@ -1,6 +1,11 @@
 export const CALENDAR = "https://airrsv.net/psaloungetokyo/calendar";
-export const STOP_AT = Date.parse("2026-12-20T19:00:00+09:00");
-export const DAYS = ["20261218", "20261219", "20261220"];
+export const STOP_AT = Date.parse("2026-12-19T19:00:00+09:00");
+const windows = {
+  "20261217": ["1700", "2400"],
+  "20261218": ["0000", "1200"],
+  "20261219": ["0000", "2400"],
+};
+export const DAYS = Object.keys(windows);
 export const MENUS = ["s0000C8547", "s0000C91AE"];
 const ENDPOINT = "https://airrsv.net/psaloungetokyo/stateful/calendar/staff/searchStaffMenuResrc";
 const localClock = new Intl.DateTimeFormat("sv-SE", {
@@ -9,10 +14,11 @@ const localClock = new Intl.DateTimeFormat("sv-SE", {
 
 export const localTime = (date) => localClock.format(date);
 export const digits = (date) => localTime(date).replace(/\D/g, "");
-export const priority = (day, time) => {
-  if (day === "20261220") return time < "12:00" ? 1 : 4;
-  return day === "20261219" ? 2 : 3;
-};
+export function inTargetWindow(stamp) {
+  const window = windows[stamp.slice(0, 8)];
+  const time = stamp.slice(8, 12);
+  return Boolean(window && window[0] <= time && time < window[1]);
+}
 
 export class CalendarError extends Error {
   constructor(kind, reason, retryAfter = 0) {
@@ -48,8 +54,6 @@ export function parseCalendar(dto, menu, current) {
   for (const day of DAYS) {
     const dayInfo = dto.expTermList?.[`${day.slice(0,4)}/${day.slice(4,6)}/${day.slice(6)}`];
     if (!dayInfo?.bizOpenCloseKbn) throw structure("business day missing");
-    const first = day + "000000";
-    const last = day + "235959";
     let available = 0;
     let covered = 0;
     for (let h = 0; h < 24; h++) {
@@ -60,18 +64,19 @@ export function parseCalendar(dto, menu, current) {
         const stamp = day + hh + mm + "00";
         const active = modal.get(stamp);
         if (typeof active !== "boolean") throw structure("start time");
-        if (stamp < from || stamp > to || stamp <= current || dayInfo.bizOpenCloseKbn === "KeyHOLIDAY") continue;
+        if (!inTargetWindow(stamp) || stamp < from || stamp > to || stamp <= current ||
+            dayInfo.bizOpenCloseKbn === "KeyHOLIDAY") continue;
         covered++;
         if (!active) continue;
         if (mark === "3") throw structure("hour and start time disagree");
         const time = hh + ":" + mm;
-        slots.push({id: menu + ":" + stamp, menu, name: listing.menuNm, day, time, priority: priority(day, time)});
+        slots.push({id: menu + ":" + stamp, menu, name: listing.menuNm, day, time});
         available++;
       }
     }
     status[day] = available ? "予約可能" :
       dayInfo.bizOpenCloseKbn === "KeyHOLIDAY" ? "休業" :
-      !covered || first > to || last < from ? "予約受付期間外" : "満席";
+      !covered ? "予約受付期間外" : "満席";
   }
   return {menu, name: listing.menuNm, from, to, status, slots};
 }

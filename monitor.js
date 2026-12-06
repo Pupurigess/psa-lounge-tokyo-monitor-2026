@@ -1,7 +1,6 @@
-import { CALENDAR, MENUS, STOP_AT, localTime, observe } from "./calendar.js";
+import { CALENDAR, MENUS, STOP_AT, inTargetWindow, localTime, observe } from "./calendar.js";
 
 export const initialState = () => ({version: 1, menus: {}, pending: {}, nextPoll: 0});
-const labels = ["", "最優先", "第2候補", "第3候補", "第4候補"];
 
 export function resultTransition(state, menu, result, now) {
   const previous = state.menus[menu] || {open: [], failures: 0};
@@ -26,11 +25,11 @@ export function resultTransition(state, menu, result, now) {
   }
   for (const slot of slots) {
     if (previous.open.includes(slot.id)) continue;
-    const {day, time, priority} = slot;
+    const {day, time} = slot;
     const date = `${day.slice(4,6)}月${day.slice(6)}日`;
     state.pending[slot.id] = {
-      priority, expiresAt: Date.parse(`${day.slice(0,4)}-${day.slice(4,6)}-${day.slice(6)}T${time}:00+09:00`),
-      title: `【${labels[priority]}・PSA予約空き発生】`,
+      priority: 2, expiresAt: Date.parse(`${day.slice(0,4)}-${day.slice(4,6)}-${day.slice(6)}T${time}:00+09:00`),
+      title: "【PSA予約空き発生】",
       message: `${date} ${time}\n${name}\n検知時刻 ${localTime(now)} JST\n${CALENDAR}`,
     };
   }
@@ -67,6 +66,9 @@ export async function poll({store, topic, now = new Date(), observeMenu = observ
     return "expired";
   }
   if (state.nextPoll && +now < state.nextPoll) return "skipped";
+  for (const [id, entry] of Object.entries(state.pending)) {
+    if (entry.expiresAt && !inTargetWindow(id.split(":")[1])) delete state.pending[id];
+  }
   const ready = MENUS.filter((menu) => (state.menus[menu]?.retryAt || 0) <= +now);
   const results = await Promise.allSettled(ready.map((menu) => observeMenu(menu, now)));
   ready.forEach((menu, i) => resultTransition(state, menu, results[i], now));
