@@ -37,14 +37,7 @@
       "failures": 0
     }
   },
-  "pending": {
-    "s0000C91AE:20261220180000": {
-      "priority": 4,
-      "expiresAt": 1797757200000,
-      "title": "【第4候補・PSA予約空き発生】",
-      "message": "12月20日 18:00\nお申込み作成済＆カードセイバー準備済 専用\n検知時刻 2026-12-06 15:43:45 JST\nhttps://airrsv.net/psaloungetokyo/calendar"
-    }
-  },
+  "pending": {},
   "nextPoll": 1796539665819,
   "operatingSince": "2026-12-06T03:56:08.154Z",
   "polledAt": "2026-12-06T06:43:45.819Z"
