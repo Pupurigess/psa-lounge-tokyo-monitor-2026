@@ -20,6 +20,16 @@ GitHubリポジトリの **Actions** で各実行のログを確認できます�
 
 Android側のテストは、ntfyで購読したうえで、同ワークフローから `notification-test` を実行します。通知先トピックは GitHub Actions の `NTFY_TOPIC` Secret で管理します。ntfy無料トピックは名前を知っている人がアクセスできるため、トピック名には十分な長さの乱数を使い、公開情報に含めないでください。
 
+## Codex Cloudでの代替運用
+
+GitHub Actionsの定期実行や通知用Secretを利用できない場合は、`cloud-runner.sh` が同じ監視処理をクラウド環境で実行します。監視開始時に状態が古ければ一度確認し、その後は日本時間の毎時18分と48分に実行します。`PSA_MONITOR_DIR` には書き込み権限がある非公開のディレクトリを指定し、通知先をアクセス権600の `topic` ファイルに置きます。
+
+```sh
+PSA_MONITOR_DIR=/path/to/private-directory bash cloud-runner.sh
+```
+
+状態は同じディレクトリの `state.json` に保存します。バックグラウンド起動時の標準出力・標準エラーを `monitor.log` に保存して実行記録を確認できます。停止時は `runner.pid` に記録された監視プロセスにSIGTERMを送ります。手動停止後の再開は同じコマンドを実行します。ファイルロックで多重起動を抑止し、監視プロセスが異常終了した場合は1分後に再起動します。クラウド環境全体が停止した場合は、環境を起動したうえで監視プロセスを起動してください。
+
 ## 調査・検証
 
 - [公式予約ページ](https://airrsv.net/psaloungetokyo/calendar)
