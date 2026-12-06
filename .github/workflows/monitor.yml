@@ -1,7 +1,7 @@
 name: PSA reservation monitor
 on:
   schedule:
-    - cron: '6,36 * * * *'
+    - cron: '18,48 * * * *'
   workflow_dispatch:
     inputs:
       mode:

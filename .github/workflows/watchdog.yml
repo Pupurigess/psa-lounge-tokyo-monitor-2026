@@ -1,7 +1,7 @@
 name: PSA monitor watchdog
 on:
   schedule:
-    - cron: '16,46 * * * *'
+    - cron: '26,56 * * * *'
     - cron: '0 10 20 12 *'
   workflow_dispatch:
 permissions:
