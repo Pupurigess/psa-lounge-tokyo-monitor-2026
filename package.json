@@ -1,0 +1,6 @@
+{
+  "name": "psa-lounge-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test", "live": "node live.js"}
+}
