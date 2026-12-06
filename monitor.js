@@ -38,12 +38,16 @@ export function resultTransition(state, menu, result, now) {
 }
 
 export async function publish(topic, notification, fetcher = fetch) {
-  if (!/^psa-[a-f0-9]{56}$/.test(topic || "")) throw Error("ntfy destination not configured");
+  const setting = (topic || "").trim();
+  if (!setting) throw Error("NTFY_TOPIC is missing from GitHub Actions Secrets");
+  const destination = setting.match(/^(?:(?:https|ntfy):\/\/ntfy\.sh\/)?(psa-[a-f0-9]{56})\/?$/)?.[1];
+  if (!destination) throw Error("NTFY_TOPIC has an unexpected format");
+
   let response;
   try {
     response = await fetcher("https://ntfy.sh", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({...notification, topic, click: CALENDAR, priority: notification.priority === 1 ? 5 : 3}),
+      body: JSON.stringify({...notification, topic: destination, click: CALENDAR, priority: notification.priority === 1 ? 5 : 3}),
       redirect: "error", signal: AbortSignal.timeout(7_000),
     });
   } catch { throw Error("ntfy delivery failed"); }

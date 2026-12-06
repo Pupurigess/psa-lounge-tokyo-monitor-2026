@@ -117,7 +117,7 @@ test("closing time saves final status and avoids all external operations", async
 
 test("notification gives urgent priority and opens the official calendar", async () => {
   const secret = "psa-" + "f".repeat(56);
-  await publish(secret, {title: "PSA予約", priority: 1, message: "test"}, async (url, options) => {
+  await publish("  https://ntfy.sh/" + secret + "\n", {title: "PSA予約", priority: 1, message: "test"}, async (url, options) => {
     const data = JSON.parse(options.body);
     assert.equal(url, "https://ntfy.sh");
     assert.equal(data.click, "https://airrsv.net/psaloungetokyo/calendar");
@@ -125,4 +125,9 @@ test("notification gives urgent priority and opens the official calendar", async
     assert.equal(data.topic, secret);
     return new Response(null, {status: 200});
   });
+});
+
+test("missing and invalid notification settings are diagnosed without exposing their contents", async () => {
+  await assert.rejects(publish("", {}, assert.fail), /NTFY_TOPIC is missing/);
+  await assert.rejects(publish("unexpected-value", {}, assert.fail), /NTFY_TOPIC has an unexpected format/);
 });
